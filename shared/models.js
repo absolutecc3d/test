@@ -8,7 +8,7 @@ export const MODELS = [
   },
   {
     id: "sol",
-    name: "Sol",
+    name: "6 Sol",
     provider: "ChatGPT",
     image: "/models/gpt.png"
   },
