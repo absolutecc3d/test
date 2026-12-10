@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,6 +10,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tiny5&display=swap" rel="stylesheet">
+
+  <!-- Code highlighting -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css"
+  >
+
+  <!-- KaTeX math -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css"
+  >
 
   <style>
     * {
@@ -294,6 +307,7 @@
 
     .message.assistant .message-content {
       color: #dedede;
+      white-space: normal;
     }
 
     .message.error .message-content {
@@ -301,11 +315,11 @@
     }
 
     /* Assistant identity */
-  .assistant-heading {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+    .assistant-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
     .assistant-avatar {
       width: auto;
@@ -318,13 +332,13 @@
       border-radius: 0;
     }
 
-.assistant-identity {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  min-height: 25px;
-}
+    .assistant-identity {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 25px;
+    }
 
     .assistant-name {
       color: #aaa;
@@ -332,7 +346,258 @@
       line-height: 1.2;
     }
 
-    /* Thinking indicator: inside the response area */
+    /* Markdown */
+    .markdown-body {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.75;
+    }
+
+    .markdown-body > :first-child {
+      margin-top: 0;
+    }
+
+    .markdown-body > :last-child {
+      margin-bottom: 0;
+    }
+
+    .markdown-body h1,
+    .markdown-body h2,
+    .markdown-body h3,
+    .markdown-body h4,
+    .markdown-body h5,
+    .markdown-body h6 {
+      color: #f0f0f0;
+      line-height: 1.35;
+      font-weight: 500;
+      margin: 26px 0 12px;
+    }
+
+    .markdown-body h1 {
+      font-size: 1.8em;
+    }
+
+    .markdown-body h2 {
+      font-size: 1.5em;
+    }
+
+    .markdown-body h3 {
+      font-size: 1.25em;
+    }
+
+    .markdown-body h4 {
+      font-size: 1.1em;
+    }
+
+    .markdown-body h5 {
+      font-size: 1em;
+    }
+
+    .markdown-body h6 {
+      font-size: .9em;
+      color: #999;
+    }
+
+    .markdown-body p {
+      margin: 0 0 14px;
+    }
+
+    .markdown-body strong {
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .markdown-body em {
+      font-style: italic;
+    }
+
+    .markdown-body del {
+      color: #999;
+    }
+
+    .markdown-body mark {
+      color: #111;
+      background: #ddd;
+      border-radius: 3px;
+      padding: 1px 4px;
+    }
+
+    .markdown-body a {
+      color: #ddd;
+      text-decoration: underline;
+      text-decoration-color: #777;
+      text-underline-offset: 3px;
+    }
+
+    .markdown-body a:hover {
+      color: white;
+      text-decoration-color: white;
+    }
+
+    .markdown-body ul,
+    .markdown-body ol {
+      margin: 8px 0 16px;
+      padding-left: 26px;
+    }
+
+    .markdown-body li {
+      padding-left: 4px;
+      margin: 4px 0;
+    }
+
+    .markdown-body li > ul,
+    .markdown-body li > ol {
+      margin: 4px 0;
+    }
+
+    .markdown-body li::marker {
+      color: #888;
+    }
+
+    .markdown-body input[type="checkbox"] {
+      accent-color: #ddd;
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+
+    .markdown-body blockquote {
+      margin: 14px 0;
+      padding: 3px 0 3px 15px;
+      border-left: 2px solid #555;
+      color: #aaa;
+    }
+
+    .markdown-body blockquote > :last-child {
+      margin-bottom: 0;
+    }
+
+    .markdown-body code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .88em;
+      background: #252525;
+      color: #e5e5e5;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .markdown-body pre {
+      position: relative;
+      margin: 14px 0 18px;
+      padding: 17px;
+      overflow-x: auto;
+      border: 1px solid #303030;
+      border-radius: 9px;
+      background: #171717;
+      line-height: 1.6;
+      scrollbar-color: #444 #171717;
+    }
+
+    .markdown-body pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #ddd;
+      font-size: 12px;
+      white-space: pre;
+      overflow-wrap: normal;
+    }
+
+    .markdown-body pre code.hljs {
+      background: transparent;
+      padding: 0;
+    }
+
+    .code-copy {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 5px 8px;
+      border: 1px solid #383838;
+      border-radius: 5px;
+      background: #222;
+      color: #aaa;
+      font-family: "Tiny5", sans-serif;
+      font-size: 10px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity .15s;
+    }
+
+    .markdown-body pre:hover .code-copy,
+    .code-copy:focus-visible {
+      opacity: 1;
+    }
+
+    .code-copy:hover {
+      color: white;
+      background: #303030;
+    }
+
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 20px;
+      display: block;
+      overflow-x: auto;
+      font-size: 13px;
+    }
+
+    .markdown-body th,
+    .markdown-body td {
+      padding: 9px 12px;
+      border: 1px solid #353535;
+      text-align: left;
+      min-width: 90px;
+    }
+
+    .markdown-body th {
+      background: #222;
+      color: #eee;
+      font-weight: bold;
+    }
+
+    .markdown-body tr:nth-child(even) td {
+      background: #181818;
+    }
+
+    .markdown-body hr {
+      height: 1px;
+      border: 0;
+      background: #383838;
+      margin: 24px 0;
+    }
+
+    .markdown-body img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 12px 0;
+      border-radius: 7px;
+    }
+
+    .markdown-body .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 0;
+      margin: 16px 0;
+    }
+
+    .markdown-body .katex {
+      color: #eee;
+      font-size: 1.05em;
+    }
+
+    .markdown-body .katex-display > .katex {
+      font-size: 1.15em;
+    }
+
+    .markdown-body sup a {
+      text-decoration: none;
+    }
+
+    /* Thinking indicator */
     .thinking-dots {
       display: inline-flex;
       align-items: center;
@@ -376,7 +641,7 @@
       }
     }
 
-    /* Word-by-word response reveal */
+    /* Word reveal */
     .word-reveal {
       display: inline-block;
       opacity: 0;
@@ -538,6 +803,10 @@
       .composer-area {
         padding: 10px 14px 14px;
       }
+
+      .code-copy {
+        opacity: 1;
+      }
     }
   </style>
 </head>
@@ -624,6 +893,19 @@
       <p class="disclaimer">AI can make mistakes. Check important information.</p>
     </form>
   </main>
+
+  <!-- Markdown parser -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+  <!-- HTML sanitizer -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+  <!-- Code highlighting -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+
+  <!-- Math rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
 
   <script type="module" src="/app.js"></script>
 </body>
