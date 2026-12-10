@@ -227,6 +227,31 @@ function addMessage(role, content, model = selectedModel) {
   return body;
 }
 
+  const body = document.createElement("div");
+  body.className = "message-content";
+
+  if (role === "assistant") {
+    const dots = document.createElement("span");
+    dots.className = "thinking-dots";
+    dots.setAttribute("aria-label", "Thinking");
+
+    for (let i = 0; i < 3; i++) {
+      dots.append(document.createElement("span"));
+    }
+
+    body.append(dots);
+  } else {
+    body.textContent = content;
+  }
+
+  wrapper.append(body);
+  messagesEl.append(wrapper);
+
+  scrollToBottom();
+
+  return body;
+}
+
 // Input state
 function setBusy(value) {
   busy = value;
