@@ -35,6 +35,12 @@ export const MODELS = [
     name: "4-Max",
     provider: "Qwen",
     image: "/models/qwen-logo.png"
+  },
+  {
+    id: "xai",
+    name: "4.7",
+    provider: "Grok",
+    image: "/models/grok.png"
   }
 ];
 
