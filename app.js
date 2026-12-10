@@ -34,8 +34,6 @@ let selectedModel = selectedDefault;
 let history = [];
 let busy = false;
 
-const ERROR_MESSAGE = "Something went wrong. Please try again.";
-
 // Markdown configuration
 marked.setOptions({
   gfm: true,
@@ -496,7 +494,7 @@ form.addEventListener("submit", async (event) => {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error("Request failed.");
+      throw new Error(data?.error || `HTTP ${response.status}`);
     }
 
     if (typeof data.reply !== "string") {
@@ -510,13 +508,10 @@ form.addEventListener("submit", async (event) => {
       content: data.reply
     });
 
-  } catch {
+  } catch (error) {
     responseBody.replaceChildren();
-    responseBody.textContent = ERROR_MESSAGE;
-
+    responseBody.textContent = error.message;
     responseBody.parentElement.classList.add("error");
-
-    // Remove the failed user message from conversation history.
     history.pop();
 
   } finally {
@@ -546,4 +541,4 @@ $("newChat").addEventListener("click", () => {
 });
 
 // Initial setup
-renderOptions();
+renderOptions();   
