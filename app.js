@@ -23,6 +23,65 @@ let selectedModel =
 let history = [];
 let busy = false;
 
+// Animation styles
+const animationStyles = document.createElement("style");
+
+animationStyles.textContent = `
+  .thinking-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+  }
+
+  .thinking-dots span {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: thinkingPulse 1s infinite ease-in-out;
+  }
+
+  .thinking-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .thinking-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes thinkingPulse {
+    0%, 60%, 100% {
+      opacity: 0.2;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
+
+  .word-reveal {
+    display: inline-block;
+    opacity: 0;
+    animation: wordReveal 0.22s ease-out forwards;
+  }
+
+  @keyframes wordReveal {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+`;
+
+document.head.appendChild(animationStyles);
+
 function scrollToBottom() {
   messagesEl.scrollTo({
     top: messagesEl.scrollHeight,
@@ -39,7 +98,6 @@ function updateModelDisplay(model) {
 function updateSelectedOption() {
   [...options.querySelectorAll(".model-option")].forEach((el) => {
     const active = el.dataset.id === selectedModel.id;
-
     el.classList.toggle("selected", active);
     el.querySelector(".option-check").textContent = active ? "✓" : "";
   });
@@ -61,7 +119,6 @@ function addModelChange(model) {
 
   divider.append(leftWave, text, rightWave);
   messagesEl.append(divider);
-
   scrollToBottom();
 }
 
@@ -75,7 +132,6 @@ function setModel(model, recordChange = true) {
   }
 
   selectedModel = model;
-
   updateModelDisplay(model);
   updateSelectedOption();
 
@@ -92,7 +148,6 @@ function renderOptions() {
 
   for (const model of MODELS) {
     const button = document.createElement("button");
-
     button.type = "button";
     button.className = "model-option";
     button.dataset.id = model.id;
@@ -100,7 +155,6 @@ function renderOptions() {
     const img = document.createElement("img");
     img.src = model.image;
     img.alt = "";
-
     img.onerror = () => {
       img.style.visibility = "hidden";
     };
@@ -121,16 +175,52 @@ function renderOptions() {
 
     copy.append(name, provider);
     button.append(img, copy, check);
-
-    button.addEventListener("click", () => {
-      setModel(model);
-    });
-
+    button.addEventListener("click", () => setModel(model));
     options.append(button);
   }
 
   updateModelDisplay(selectedModel);
   updateSelectedOption();
+}
+
+// Show the three animated thinking dots
+function showThinking(element) {
+  element.innerHTML = `
+    <span class="thinking-dots">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  `;
+}
+
+// Reveal the response one word at a time
+function revealWords(element, text) {
+  element.innerHTML = "";
+
+  const words = text.split(/(\s+)/);
+  let wordIndex = 0;
+
+  for (const part of words) {
+    if (!part) continue;
+
+    if (/^\s+$/.test(part)) {
+      element.append(document.createTextNode(part));
+      continue;
+    }
+
+    const span = document.createElement("span");
+    span.className = "word-reveal";
+    span.textContent = part;
+
+    // Quick sequential reveal
+    span.style.animationDelay = `${wordIndex * 35}ms`;
+
+    element.append(span);
+    wordIndex++;
+  }
+
+  scrollToBottom();
 }
 
 function addMessage(role, content, model = selectedModel) {
@@ -147,7 +237,6 @@ function addMessage(role, content, model = selectedModel) {
     img.className = "assistant-avatar";
     img.src = model.image;
     img.alt = "";
-
     img.onerror = () => {
       img.style.visibility = "hidden";
     };
@@ -162,7 +251,6 @@ function addMessage(role, content, model = selectedModel) {
     const label = document.createElement("div");
     label.className = "message-role";
     label.textContent = "You";
-
     wrapper.append(label);
   }
 
@@ -172,7 +260,6 @@ function addMessage(role, content, model = selectedModel) {
 
   wrapper.append(body);
   messagesEl.append(wrapper);
-
   scrollToBottom();
 
   return body;
@@ -186,11 +273,7 @@ function setBusy(value) {
 
 trigger.addEventListener("click", () => {
   menu.hidden = !menu.hidden;
-
-  trigger.setAttribute(
-    "aria-expanded",
-    String(!menu.hidden)
-  );
+  trigger.setAttribute("aria-expanded", String(!menu.hidden));
 });
 
 document.addEventListener("click", (event) => {
@@ -202,12 +285,7 @@ document.addEventListener("click", (event) => {
 
 input.addEventListener("input", () => {
   input.style.height = "auto";
-
-  input.style.height = `${Math.min(
-    input.scrollHeight,
-    180
-  )}px`;
-
+  input.style.height = `${Math.min(input.scrollHeight, 180)}px`;
   sendButton.disabled = busy || !input.value.trim();
 });
 
@@ -222,38 +300,25 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const content = input.value.trim();
-
   if (!content || busy) return;
 
-  // Keep the model that was selected when this message was sent.
+  // Keep the model used for this request, even if the selector changes.
   const requestModel = selectedModel;
 
   addMessage("user", content);
-
-  history.push({
-    role: "user",
-    content
-  });
+  history.push({ role: "user", content });
 
   input.value = "";
   input.style.height = "auto";
-
   setBusy(true);
 
-  const responseBody = addMessage(
-    "assistant",
-    "Thinking...",
-    requestModel
-  );
-
-  responseBody.classList.add("typing");
+  const responseBody = addMessage("assistant", "", requestModel);
+  showThinking(responseBody);
 
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         modelId: requestModel.id,
         messages: history
@@ -263,31 +328,19 @@ form.addEventListener("submit", async (event) => {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(
-        data.error || `Request failed (${response.status})`
-      );
+      throw new Error(data.error || `Request failed (${response.status})`);
     }
 
     if (typeof data.reply !== "string") {
       throw new Error("Invalid API response.");
     }
 
-    responseBody.classList.remove("typing");
-    responseBody.textContent = data.reply;
-
-    history.push({
-      role: "assistant",
-      content: data.reply
-    });
+    revealWords(responseBody, data.reply);
+    history.push({ role: "assistant", content: data.reply });
 
   } catch (error) {
-    responseBody.classList.remove("typing");
-
-    responseBody.textContent =
-      error.message || "Something went wrong.";
-
+    responseBody.textContent = error.message || "Something went wrong.";
     responseBody.parentElement.classList.add("error");
-
     history.pop();
 
   } finally {
@@ -298,15 +351,11 @@ form.addEventListener("submit", async (event) => {
 
 $("newChat").addEventListener("click", () => {
   history = [];
-
   messagesEl.innerHTML = "";
   welcome.hidden = false;
-
   input.value = "";
   input.style.height = "auto";
-
   input.focus();
-
   setBusy(false);
 });
 
