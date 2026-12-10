@@ -12,7 +12,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Tiny5&display=swap" rel="stylesheet">
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     :root {
       color-scheme: dark;
@@ -22,8 +24,10 @@
     }
 
     html, body {
+      width: 100%;
+      height: 100%;
       margin: 0;
-      min-height: 100%;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
     }
@@ -33,25 +37,38 @@
       font-size: 14px;
     }
 
-    button, textarea { font: inherit; }
-    button { color: inherit; }
+    button, textarea {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
 
     .app {
-      min-height: 100dvh;
+      width: 100%;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
+
+    /* TOP BAR */
 
     .topbar {
       height: 72px;
+      min-height: 72px;
       padding: 0 34px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid #202020;
+      flex-shrink: 0;
     }
 
-    .model-wrap { position: relative; }
+    .model-wrap {
+      position: relative;
+    }
 
     .model-trigger {
       display: flex;
@@ -71,7 +88,6 @@
       border-color: #2a2a2a;
     }
 
-    /* Model logo: preserve original aspect ratio */
     .model-avatar {
       display: block;
       width: auto;
@@ -93,7 +109,9 @@
     }
 
     .active-model-name,
-    .option-name { font-size: 13px; }
+    .option-name {
+      font-size: 13px;
+    }
 
     .active-model-provider,
     .option-provider {
@@ -139,6 +157,8 @@
       stroke-linecap: round;
     }
 
+    /* MODEL MENU */
+
     .model-menu {
       position: absolute;
       z-index: 5;
@@ -173,9 +193,10 @@
     }
 
     .model-option:hover,
-    .model-option.selected { background: #242424; }
+    .model-option.selected {
+      background: #242424;
+    }
 
-    /* Dropdown logos: no forced square or background */
     .model-option img {
       display: block;
       width: auto;
@@ -189,20 +210,28 @@
       flex: 0 0 auto;
     }
 
-    .option-copy { flex: 1; }
-    .option-check { color: #ddd; }
+    .option-copy {
+      flex: 1;
+    }
+
+    .option-check {
+      color: #ddd;
+    }
+
+    /* CONVERSATION */
 
     .conversation {
       width: min(760px, calc(100% - 40px));
       margin: 0 auto;
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
     }
 
     .welcome {
       flex: 1;
-      min-height: 380px;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -223,11 +252,32 @@
       font-size: 13px;
     }
 
+    /* SCROLLABLE MESSAGE AREA */
+
     .messages {
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 25px;
       padding: 42px 0 28px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #383838 transparent;
+    }
+
+    .messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .messages::-webkit-scrollbar-thumb {
+      background: #383838;
+      border-radius: 10px;
     }
 
     .message {
@@ -235,15 +285,45 @@
       flex-direction: column;
       gap: 8px;
       max-width: 100%;
+      flex-shrink: 0;
     }
 
-    .message.user { align-items: flex-end; }
+    .message.user {
+      align-items: flex-end;
+    }
 
     .message-role {
       color: #777;
       font-size: 10px;
       letter-spacing: .8px;
       text-transform: uppercase;
+    }
+
+    /* AI MESSAGE HEADER */
+
+    .assistant-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 25px;
+    }
+
+    .assistant-avatar {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 25px;
+      max-height: 25px;
+      object-fit: contain;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      flex: 0 0 auto;
+    }
+
+    .assistant-name {
+      color: #999;
+      font-size: 11px;
     }
 
     .message-content {
@@ -261,14 +341,58 @@
       background: #1d1d1d;
     }
 
-    .message.assistant .message-content { color: #dedede; }
-    .message.error .message-content { color: #d78c8c; }
-    .typing { color: #777; }
+    .message.assistant .message-content {
+      color: #dedede;
+    }
+
+    .message.error .message-content {
+      color: #d78c8c;
+    }
+
+    .typing {
+      color: #777;
+    }
+
+    /* MODEL CHANGE DIVIDER */
+
+    .model-change {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 8px 0;
+      flex-shrink: 0;
+    }
+
+    .model-change-wave {
+      height: 8px;
+      flex: 1;
+      min-width: 20px;
+      background-image: radial-gradient(
+        ellipse 8px 4px at 8px 4px,
+        transparent 6.5px,
+        #454545 7px,
+        transparent 7.7px
+      );
+      background-size: 16px 8px;
+      background-repeat: repeat-x;
+      opacity: .8;
+    }
+
+    .model-change-text {
+      color: #858585;
+      font-size: 11px;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    /* COMPOSER */
 
     .composer-area {
       width: min(760px, calc(100% - 40px));
       margin: 0 auto;
       padding: 0 0 18px;
+      flex-shrink: 0;
     }
 
     .composer {
@@ -278,7 +402,9 @@
       padding: 13px 13px 10px;
     }
 
-    .composer:focus-within { border-color: #555; }
+    .composer:focus-within {
+      border-color: #555;
+    }
 
     textarea {
       display: block;
@@ -294,19 +420,15 @@
       line-height: 1.6;
     }
 
-    textarea::placeholder { color: #696969; }
+    textarea::placeholder {
+      color: #696969;
+    }
 
     .composer-bottom {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
-      gap: 10px;
       margin-top: 8px;
-    }
-
-    .privacy-note {
-      color: #666;
-      font-size: 10px;
     }
 
     .send-button {
@@ -345,34 +467,58 @@
       text-align: center;
     }
 
+    /* MOBILE */
+
     @media (max-width: 600px) {
-      .topbar { height: 64px; padding: 0 15px; }
-
-      .conversation,
-      .composer-area { width: calc(100% - 28px); }
-
-      .welcome { min-height: 330px; }
-
-      .privacy-note {
-        max-width: 230px;
-        line-height: 1.4;
+      .topbar {
+        height: 64px;
+        min-height: 64px;
+        padding: 0 15px;
       }
 
-      .messages { padding-top: 28px; }
+      .conversation,
+      .composer-area {
+        width: calc(100% - 28px);
+      }
+
+      .welcome {
+        padding-bottom: 20px;
+      }
+
+      .messages {
+        padding-top: 28px;
+      }
+
+      .model-change {
+        gap: 8px;
+      }
+
+      .model-change-text {
+        font-size: 10px;
+      }
     }
   </style>
 </head>
 
 <body>
   <main class="app">
+
     <header class="topbar">
       <div class="model-wrap">
+
         <button class="model-trigger" id="modelTrigger" type="button" aria-expanded="false">
-          <img class="model-avatar" id="activeModelImage" src="/models/axiom.png" alt="">
+          <img
+            class="model-avatar"
+            id="activeModelImage"
+            src="/models/axiom.png"
+            alt=""
+          >
+
           <span class="active-model-copy">
             <span class="active-model-name" id="activeModelName">Axiom 5</span>
             <span class="active-model-provider" id="activeModelProvider">Axiom Labs</span>
           </span>
+
           <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
             <path d="m4 6 4 4 4-4"/>
           </svg>
@@ -382,9 +528,16 @@
           <div class="menu-heading">SELECT MODEL</div>
           <div id="modelOptions"></div>
         </div>
+
       </div>
 
-      <button class="new-chat" id="newChat" type="button" aria-label="New chat" title="New chat">
+      <button
+        class="new-chat"
+        id="newChat"
+        type="button"
+        aria-label="New chat"
+        title="New chat"
+      >
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="M10 3v14M3 10h14"/>
         </svg>
@@ -392,31 +545,48 @@
     </header>
 
     <section class="conversation" id="conversation" aria-live="polite">
+
       <div class="welcome" id="welcome">
         <h1>What can I help with?</h1>
         <p>Ask anything. Start wherever you like.</p>
       </div>
 
       <div class="messages" id="messages"></div>
+
     </section>
 
     <form class="composer-area" id="chatForm">
       <div class="composer">
-        <textarea id="messageInput" rows="1" placeholder="Message..." aria-label="Message" maxlength="12000"></textarea>
+
+        <textarea
+          id="messageInput"
+          rows="1"
+          placeholder="Message..."
+          aria-label="Message"
+          maxlength="12000"
+        ></textarea>
 
         <div class="composer-bottom">
-          <span class="privacy-note">Your conversations are sent to the configured AI provider.</span>
-
-          <button class="send-button" id="sendButton" type="submit" aria-label="Send message" disabled>
+          <button
+            class="send-button"
+            id="sendButton"
+            type="submit"
+            aria-label="Send message"
+            disabled
+          >
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M10 15V4M5.5 8.5 10 4l4.5 4.5"/>
             </svg>
           </button>
         </div>
+
       </div>
 
-      <p class="disclaimer">AI can make mistakes. Check important information.</p>
+      <p class="disclaimer">
+        AI can make mistakes. Check important information.
+      </p>
     </form>
+
   </main>
 
   <script type="module" src="/app.js"></script>
