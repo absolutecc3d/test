@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
-  <title>no name.</title>
+  <title> </title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,12 +71,18 @@
       border-color: #2a2a2a;
     }
 
+    /* Model logo: preserve original aspect ratio */
     .model-avatar {
-      width: 31px;
-      height: 31px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: #292929;
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 32px;
+      max-height: 32px;
+      object-fit: contain;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      flex: 0 0 auto;
     }
 
     .active-model-copy,
@@ -169,12 +175,18 @@
     .model-option:hover,
     .model-option.selected { background: #242424; }
 
+    /* Dropdown logos: no forced square or background */
     .model-option img {
-      width: 32px;
-      height: 32px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #303030;
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 32px;
+      max-height: 32px;
+      object-fit: contain;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      flex: 0 0 auto;
     }
 
     .option-copy { flex: 1; }
@@ -384,13 +396,17 @@
         <h1>What can I help with?</h1>
         <p>Ask anything. Start wherever you like.</p>
       </div>
+
       <div class="messages" id="messages"></div>
     </section>
 
     <form class="composer-area" id="chatForm">
       <div class="composer">
         <textarea id="messageInput" rows="1" placeholder="Message..." aria-label="Message" maxlength="12000"></textarea>
+
         <div class="composer-bottom">
+          <span class="privacy-note">Your conversations are sent to the configured AI provider.</span>
+
           <button class="send-button" id="sendButton" type="submit" aria-label="Send message" disabled>
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M10 15V4M5.5 8.5 10 4l4.5 4.5"/>
@@ -398,6 +414,7 @@
           </button>
         </div>
       </div>
+
       <p class="disclaimer">AI can make mistakes. Check important information.</p>
     </form>
   </main>
