@@ -17,26 +17,71 @@ const sendButton = $("sendButton");
 const messagesEl = $("messages");
 const welcome = $("welcome");
 
-let selectedModel = MODELS.find(
-  (model) => model.id === DEFAULT_MODEL_ID
-) || MODELS[0];
+let selectedModel =
+  MODELS.find((model) => model.id === DEFAULT_MODEL_ID) || MODELS[0];
 
 let history = [];
 let busy = false;
 
-function setModel(model) {
-  selectedModel = model;
+function scrollToBottom() {
+  messagesEl.scrollTo({
+    top: messagesEl.scrollHeight,
+    behavior: "smooth"
+  });
+}
 
+function updateModelDisplay(model) {
   activeImage.src = model.image;
   activeName.textContent = model.name;
   activeProvider.textContent = model.provider;
+}
 
+function updateSelectedOption() {
   [...options.querySelectorAll(".model-option")].forEach((el) => {
-    const active = el.dataset.id === model.id;
+    const active = el.dataset.id === selectedModel.id;
 
     el.classList.toggle("selected", active);
     el.querySelector(".option-check").textContent = active ? "✓" : "";
   });
+}
+
+function addModelChange(model) {
+  const divider = document.createElement("div");
+  divider.className = "model-change";
+
+  const leftWave = document.createElement("div");
+  leftWave.className = "model-change-wave";
+
+  const text = document.createElement("span");
+  text.className = "model-change-text";
+  text.textContent = `You changed the model to ${model.name}`;
+
+  const rightWave = document.createElement("div");
+  rightWave.className = "model-change-wave";
+
+  divider.append(leftWave, text, rightWave);
+  messagesEl.append(divider);
+
+  scrollToBottom();
+}
+
+function setModel(model, recordChange = true) {
+  const previousModel = selectedModel;
+
+  if (previousModel.id === model.id) {
+    menu.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    return;
+  }
+
+  selectedModel = model;
+
+  updateModelDisplay(model);
+  updateSelectedOption();
+
+  if (recordChange && messagesEl.children.length > 0) {
+    addModelChange(model);
+  }
 
   menu.hidden = true;
   trigger.setAttribute("aria-expanded", "false");
@@ -77,35 +122,58 @@ function renderOptions() {
     copy.append(name, provider);
     button.append(img, copy, check);
 
-    button.addEventListener("click", () => setModel(model));
+    button.addEventListener("click", () => {
+      setModel(model);
+    });
 
     options.append(button);
   }
 
-  setModel(selectedModel);
+  updateModelDisplay(selectedModel);
+  updateSelectedOption();
 }
 
-function addMessage(role, content, isError = false) {
+function addMessage(role, content, model = selectedModel) {
   welcome.hidden = true;
 
   const wrapper = document.createElement("article");
-  wrapper.className = `message ${role}${isError ? " error" : ""}`;
+  wrapper.className = `message ${role}`;
 
-  const label = document.createElement("div");
-  label.className = "message-role";
-  label.textContent = role === "user" ? "You" : selectedModel.name;
+  if (role === "assistant") {
+    const heading = document.createElement("div");
+    heading.className = "assistant-heading";
+
+    const img = document.createElement("img");
+    img.className = "assistant-avatar";
+    img.src = model.image;
+    img.alt = "";
+
+    img.onerror = () => {
+      img.style.visibility = "hidden";
+    };
+
+    const name = document.createElement("span");
+    name.className = "assistant-name";
+    name.textContent = model.name;
+
+    heading.append(img, name);
+    wrapper.append(heading);
+  } else {
+    const label = document.createElement("div");
+    label.className = "message-role";
+    label.textContent = "You";
+
+    wrapper.append(label);
+  }
 
   const body = document.createElement("div");
   body.className = "message-content";
   body.textContent = content;
 
-  wrapper.append(label, body);
+  wrapper.append(body);
   messagesEl.append(wrapper);
 
-  window.scrollTo({
-    top: document.body.scrollHeight,
-    behavior: "smooth"
-  });
+  scrollToBottom();
 
   return body;
 }
@@ -157,6 +225,9 @@ form.addEventListener("submit", async (event) => {
 
   if (!content || busy) return;
 
+  // Keep the model that was selected when this message was sent.
+  const requestModel = selectedModel;
+
   addMessage("user", content);
 
   history.push({
@@ -171,7 +242,8 @@ form.addEventListener("submit", async (event) => {
 
   const responseBody = addMessage(
     "assistant",
-    "Thinking…"
+    "Thinking...",
+    requestModel
   );
 
   responseBody.classList.add("typing");
@@ -183,7 +255,7 @@ form.addEventListener("submit", async (event) => {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        modelId: selectedModel.id,
+        modelId: requestModel.id,
         messages: history
       })
     });
