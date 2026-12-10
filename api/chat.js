@@ -154,7 +154,7 @@ export default async function handler(req, res) {
           ],
           temperature: 0.7,
           stream: false,
-          reasoning_effort: "high"
+          reasoning_effort: "medium"
         })
       }
     );
