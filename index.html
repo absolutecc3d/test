@@ -198,24 +198,6 @@
       padding-bottom: 35px;
     }
 
-    .welcome-mark {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      height: 25px;
-      margin-bottom: 25px;
-    }
-
-    .welcome-mark span {
-      width: 3px;
-      border-radius: 5px;
-      background: #777;
-    }
-
-    .welcome-mark span:nth-child(1) { height: 11px; }
-    .welcome-mark span:nth-child(2) { height: 22px; background: #aaa; }
-    .welcome-mark span:nth-child(3) { height: 15px; }
-
     .welcome h1 {
       margin: 0;
       font-size: clamp(24px, 4vw, 31px);
@@ -399,9 +381,6 @@
 
     <section class="conversation" id="conversation" aria-live="polite">
       <div class="welcome" id="welcome">
-        <div class="welcome-mark" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
         <h1>What can I help with?</h1>
         <p>Ask anything. Start wherever you like.</p>
       </div>
@@ -412,7 +391,6 @@
       <div class="composer">
         <textarea id="messageInput" rows="1" placeholder="Message..." aria-label="Message" maxlength="12000"></textarea>
         <div class="composer-bottom">
-          <span class="privacy-note">Your conversations are sent to the configured AI provider.</span>
           <button class="send-button" id="sendButton" type="submit" aria-label="Send message" disabled>
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M10 15V4M5.5 8.5 10 4l4.5 4.5"/>
