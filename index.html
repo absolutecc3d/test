@@ -1,0 +1,429 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title> </title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tiny5&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      color-scheme: dark;
+      --bg: #111;
+      --text: #ededed;
+      --muted: #858585;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      font-family: "Tiny5", sans-serif;
+      font-size: 14px;
+    }
+
+    button, textarea { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 72px;
+      padding: 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #202020;
+    }
+
+    .model-wrap { position: relative; }
+
+    .model-trigger {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 7px 10px 7px 7px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .model-trigger:hover,
+    .model-trigger[aria-expanded="true"] {
+      background: #1b1b1b;
+      border-color: #2a2a2a;
+    }
+
+    .model-avatar {
+      width: 31px;
+      height: 31px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #292929;
+    }
+
+    .active-model-copy,
+    .option-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .active-model-name,
+    .option-name { font-size: 13px; }
+
+    .active-model-provider,
+    .option-provider {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .chevron {
+      width: 14px;
+      height: 14px;
+      margin-left: 7px;
+      fill: none;
+      stroke: #777;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .new-chat {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #aaa;
+    }
+
+    .new-chat:hover {
+      background: #202020;
+      border-color: #2b2b2b;
+      color: white;
+    }
+
+    .new-chat svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+    }
+
+    .model-menu {
+      position: absolute;
+      z-index: 5;
+      top: 51px;
+      left: 0;
+      width: 270px;
+      padding: 8px;
+      background: #191919;
+      border: 1px solid #303030;
+      border-radius: 12px;
+      box-shadow: 0 16px 45px #0009;
+    }
+
+    .menu-heading {
+      padding: 8px 9px 10px;
+      color: #686868;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .model-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .model-option:hover,
+    .model-option.selected { background: #242424; }
+
+    .model-option img {
+      width: 32px;
+      height: 32px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #303030;
+    }
+
+    .option-copy { flex: 1; }
+    .option-check { color: #ddd; }
+
+    .conversation {
+      width: min(760px, calc(100% - 40px));
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .welcome {
+      flex: 1;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 35px;
+    }
+
+    .welcome-mark {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 25px;
+      margin-bottom: 25px;
+    }
+
+    .welcome-mark span {
+      width: 3px;
+      border-radius: 5px;
+      background: #777;
+    }
+
+    .welcome-mark span:nth-child(1) { height: 11px; }
+    .welcome-mark span:nth-child(2) { height: 22px; background: #aaa; }
+    .welcome-mark span:nth-child(3) { height: 15px; }
+
+    .welcome h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 31px);
+      font-weight: 500;
+      letter-spacing: -1.2px;
+    }
+
+    .welcome p {
+      margin: 11px 0 0;
+      color: #777;
+      font-size: 13px;
+    }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      padding: 42px 0 28px;
+    }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .message.user { align-items: flex-end; }
+
+    .message-role {
+      color: #777;
+      font-size: 10px;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+
+    .message-content {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .message.user .message-content {
+      max-width: min(85%, 590px);
+      padding: 12px 15px;
+      border: 1px solid #303030;
+      border-radius: 13px 13px 3px 13px;
+      background: #1d1d1d;
+    }
+
+    .message.assistant .message-content { color: #dedede; }
+    .message.error .message-content { color: #d78c8c; }
+    .typing { color: #777; }
+
+    .composer-area {
+      width: min(760px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 0 0 18px;
+    }
+
+    .composer {
+      border: 1px solid #343434;
+      border-radius: 13px;
+      background: #191919;
+      padding: 13px 13px 10px;
+    }
+
+    .composer:focus-within { border-color: #555; }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 27px;
+      max-height: 180px;
+      resize: none;
+      outline: none;
+      border: 0;
+      background: transparent;
+      color: #eee;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    textarea::placeholder { color: #696969; }
+
+    .composer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .privacy-note {
+      color: #666;
+      font-size: 10px;
+    }
+
+    .send-button {
+      flex: 0 0 auto;
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: #e8e8e8;
+      color: #111;
+      cursor: pointer;
+    }
+
+    .send-button:disabled {
+      background: #333;
+      color: #777;
+      cursor: default;
+    }
+
+    .send-button svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .disclaimer {
+      margin: 10px 0 0;
+      color: #5f5f5f;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .topbar { height: 64px; padding: 0 15px; }
+
+      .conversation,
+      .composer-area { width: calc(100% - 28px); }
+
+      .welcome { min-height: 330px; }
+
+      .privacy-note {
+        max-width: 230px;
+        line-height: 1.4;
+      }
+
+      .messages { padding-top: 28px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="model-wrap">
+        <button class="model-trigger" id="modelTrigger" type="button" aria-expanded="false">
+          <img class="model-avatar" id="activeModelImage" src="/models/axiom.png" alt="">
+          <span class="active-model-copy">
+            <span class="active-model-name" id="activeModelName">Axiom 5</span>
+            <span class="active-model-provider" id="activeModelProvider">Axiom Labs</span>
+          </span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 6 4 4 4-4"/>
+          </svg>
+        </button>
+
+        <div class="model-menu" id="modelMenu" hidden>
+          <div class="menu-heading">SELECT MODEL</div>
+          <div id="modelOptions"></div>
+        </div>
+      </div>
+
+      <button class="new-chat" id="newChat" type="button" aria-label="New chat" title="New chat">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 3v14M3 10h14"/>
+        </svg>
+      </button>
+    </header>
+
+    <section class="conversation" id="conversation" aria-live="polite">
+      <div class="welcome" id="welcome">
+        <div class="welcome-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <h1>What can I help with?</h1>
+        <p>Ask anything. Start wherever you like.</p>
+      </div>
+      <div class="messages" id="messages"></div>
+    </section>
+
+    <form class="composer-area" id="chatForm">
+      <div class="composer">
+        <textarea id="messageInput" rows="1" placeholder="Message..." aria-label="Message" maxlength="12000"></textarea>
+        <div class="composer-bottom">
+          <span class="privacy-note">Your conversations are sent to the configured AI provider.</span>
+          <button class="send-button" id="sendButton" type="submit" aria-label="Send message" disabled>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 15V4M5.5 8.5 10 4l4.5 4.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="disclaimer">AI can make mistakes. Check important information.</p>
+    </form>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
