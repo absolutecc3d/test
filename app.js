@@ -15,7 +15,6 @@ const input = $("messageInput");
 const form = $("chatForm");
 const sendButton = $("sendButton");
 const messagesEl = $("messages");
-const conversation = $("conversation");
 const welcome = $("welcome");
 
 let selectedModel =
@@ -24,7 +23,6 @@ let selectedModel =
 let history = [];
 let busy = false;
 
-// Scroll the actual page, not an inner chat container.
 function scrollToBottom() {
   requestAnimationFrame(() => {
     window.scrollTo({
@@ -71,9 +69,7 @@ function addModelChange(model) {
 }
 
 function setModel(model, recordChange = true) {
-  const previousModel = selectedModel;
-
-  if (previousModel.id === model.id) {
+  if (selectedModel.id === model.id) {
     menu.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
     return;
@@ -125,10 +121,7 @@ function renderOptions() {
     copy.append(name, provider);
     button.append(img, copy, check);
 
-    button.addEventListener("click", () => {
-      setModel(model);
-    });
-
+    button.addEventListener("click", () => setModel(model));
     options.append(button);
   }
 
@@ -136,19 +129,27 @@ function renderOptions() {
   updateSelectedOption();
 }
 
-// Thinking animation
+// Thinking indicator sits directly underneath the model name.
 function showThinking(element) {
-  element.innerHTML = `
-    <span class="thinking-dots" aria-label="Thinking">
-      <span></span>
-      <span></span>
-      <span></span>
-    </span>
-  `;
+  const wrapper = element.parentElement;
+  const dots = wrapper.querySelector(".thinking-dots");
+
+  if (dots) {
+    dots.hidden = false;
+  }
+
+  element.hidden = true;
 }
 
 // Reveal the response one word at a time.
 function revealWords(element, text) {
+  const dots = element.parentElement.querySelector(".thinking-dots");
+
+  if (dots) {
+    dots.hidden = true;
+  }
+
+  element.hidden = false;
   element.innerHTML = "";
 
   const words = text.split(/(\s+)/);
@@ -165,8 +166,6 @@ function revealWords(element, text) {
     const span = document.createElement("span");
     span.className = "word-reveal";
     span.textContent = part;
-
-    // 35ms between each word.
     span.style.animationDelay = `${wordIndex * 35}ms`;
 
     element.append(span);
@@ -191,22 +190,33 @@ function addMessage(role, content, model = selectedModel) {
     img.className = "assistant-avatar";
     img.src = model.image;
     img.alt = "";
-
     img.onerror = () => {
       img.style.visibility = "hidden";
     };
+
+    const identity = document.createElement("div");
+    identity.className = "assistant-identity";
 
     const name = document.createElement("span");
     name.className = "assistant-name";
     name.textContent = model.name;
 
-    heading.append(img, name);
+    const dots = document.createElement("span");
+    dots.className = "thinking-dots";
+    dots.hidden = true;
+    dots.setAttribute("aria-label", "Thinking");
+
+    for (let i = 0; i < 3; i++) {
+      dots.append(document.createElement("span"));
+    }
+
+    identity.append(name, dots);
+    heading.append(img, identity);
     wrapper.append(heading);
   } else {
     const label = document.createElement("div");
     label.className = "message-role";
     label.textContent = "You";
-
     wrapper.append(label);
   }
 
@@ -225,7 +235,6 @@ function addMessage(role, content, model = selectedModel) {
 // Input state
 function setBusy(value) {
   busy = value;
-
   sendButton.disabled = value || !input.value.trim();
   input.disabled = value;
 }
@@ -267,7 +276,6 @@ form.addEventListener("submit", async (event) => {
 
   if (!content || busy) return;
 
-  // Preserve the model used for this request.
   const requestModel = selectedModel;
 
   addMessage("user", content);
@@ -314,6 +322,13 @@ form.addEventListener("submit", async (event) => {
     });
 
   } catch (error) {
+    const dots = responseBody.parentElement.querySelector(".thinking-dots");
+
+    if (dots) {
+      dots.hidden = true;
+    }
+
+    responseBody.hidden = false;
     responseBody.textContent =
       error.message || "Something went wrong.";
 
