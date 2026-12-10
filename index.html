@@ -21,23 +21,30 @@
       --bg: #111;
       --text: #ededed;
       --muted: #858585;
+      --topbar-height: 72px;
+      --composer-clearance: 145px;
     }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      overflow: hidden;
+    html {
+      min-height: 100%;
       background: var(--bg);
-      color: var(--text);
+      scroll-behavior: smooth;
+      scrollbar-color: #444 #111;
     }
 
     body {
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: var(--bg);
+      color: var(--text);
       font-family: "Tiny5", sans-serif;
       font-size: 14px;
     }
 
-    button, textarea {
+    button,
+    textarea {
       font: inherit;
     }
 
@@ -46,24 +53,24 @@
     }
 
     .app {
-      width: 100%;
-      height: 100dvh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      padding-bottom: var(--composer-clearance);
     }
 
-    /* TOP BAR */
-
     .topbar {
-      height: 72px;
-      min-height: 72px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex: 0 0 var(--topbar-height);
+      height: var(--topbar-height);
       padding: 0 34px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      background: #111;
       border-bottom: 1px solid #202020;
-      flex-shrink: 0;
     }
 
     .model-wrap {
@@ -89,7 +96,6 @@
     }
 
     .model-avatar {
-      display: block;
       width: auto;
       height: auto;
       max-width: 32px;
@@ -98,7 +104,6 @@
       background: transparent;
       border: 0;
       border-radius: 0;
-      flex: 0 0 auto;
     }
 
     .active-model-copy,
@@ -157,11 +162,9 @@
       stroke-linecap: round;
     }
 
-    /* MODEL MENU */
-
     .model-menu {
       position: absolute;
-      z-index: 5;
+      z-index: 110;
       top: 51px;
       left: 0;
       width: 270px;
@@ -198,7 +201,6 @@
     }
 
     .model-option img {
-      display: block;
       width: auto;
       height: auto;
       max-width: 32px;
@@ -207,7 +209,6 @@
       background: transparent;
       border: 0;
       border-radius: 0;
-      flex: 0 0 auto;
     }
 
     .option-copy {
@@ -218,25 +219,49 @@
       color: #ddd;
     }
 
-    /* CONVERSATION */
-
     .conversation {
       width: min(760px, calc(100% - 40px));
       margin: 0 auto;
       flex: 1;
-      min-height: 0;
       display: flex;
       flex-direction: column;
     }
 
     .welcome {
-      flex: 1;
-      min-height: 0;
+      min-height: 380px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding-bottom: 35px;
+      flex: 1;
+    }
+
+    .welcome-mark {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 25px;
+      margin-bottom: 25px;
+    }
+
+    .welcome-mark span {
+      width: 3px;
+      border-radius: 5px;
+      background: #777;
+    }
+
+    .welcome-mark span:nth-child(1) {
+      height: 11px;
+    }
+
+    .welcome-mark span:nth-child(2) {
+      height: 22px;
+      background: #aaa;
+    }
+
+    .welcome-mark span:nth-child(3) {
+      height: 15px;
     }
 
     .welcome h1 {
@@ -252,32 +277,11 @@
       font-size: 13px;
     }
 
-    /* SCROLLABLE MESSAGE AREA */
-
     .messages {
-      flex: 1;
-      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 25px;
-      padding: 42px 0 28px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
-      scrollbar-color: #383838 transparent;
-    }
-
-    .messages::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .messages::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .messages::-webkit-scrollbar-thumb {
-      background: #383838;
-      border-radius: 10px;
+      padding: 42px 0 35px;
     }
 
     .message {
@@ -285,7 +289,6 @@
       flex-direction: column;
       gap: 8px;
       max-width: 100%;
-      flex-shrink: 0;
     }
 
     .message.user {
@@ -297,33 +300,6 @@
       font-size: 10px;
       letter-spacing: .8px;
       text-transform: uppercase;
-    }
-
-    /* AI MESSAGE HEADER */
-
-    .assistant-heading {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-height: 25px;
-    }
-
-    .assistant-avatar {
-      display: block;
-      width: auto;
-      height: auto;
-      max-width: 25px;
-      max-height: 25px;
-      object-fit: contain;
-      background: transparent;
-      border: 0;
-      border-radius: 0;
-      flex: 0 0 auto;
-    }
-
-    .assistant-name {
-      color: #999;
-      font-size: 11px;
     }
 
     .message-content {
@@ -349,53 +325,127 @@
       color: #d78c8c;
     }
 
-    .typing {
-      color: #777;
+    .assistant-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 25px;
     }
 
-    /* MODEL CHANGE DIVIDER */
+    .assistant-avatar {
+      width: auto;
+      height: auto;
+      max-width: 25px;
+      max-height: 25px;
+      object-fit: contain;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .assistant-name {
+      color: #aaa;
+      font-size: 12px;
+    }
+
+    .thinking-dots {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      height: 16px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+
+    .thinking-dots span {
+      display: block;
+      width: 5px;
+      height: 5px;
+      flex: 0 0 5px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .25;
+      animation: thinkingPulse 1s ease-in-out infinite;
+    }
+
+    .thinking-dots span:nth-child(2) {
+      animation-delay: .15s;
+    }
+
+    .thinking-dots span:nth-child(3) {
+      animation-delay: .3s;
+    }
+
+    @keyframes thinkingPulse {
+      0%, 60%, 100% {
+        opacity: .25;
+        transform: translateY(0);
+      }
+
+      30% {
+        opacity: 1;
+        transform: translateY(-2px);
+      }
+    }
+
+    .word-reveal {
+      display: inline-block;
+      opacity: 0;
+      animation: wordReveal .22s ease-out forwards;
+    }
+
+    @keyframes wordReveal {
+      from {
+        opacity: 0;
+        transform: translateY(3px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
     .model-change {
       display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: center;
+      gap: 13px;
       width: 100%;
-      padding: 8px 0;
-      flex-shrink: 0;
+      margin: 2px 0;
+      color: #777;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .model-change-text {
+      flex: 0 0 auto;
     }
 
     .model-change-wave {
       height: 8px;
       flex: 1;
-      min-width: 20px;
-      background-image: radial-gradient(
-        ellipse 8px 4px at 8px 4px,
-        transparent 6.5px,
-        #454545 7px,
-        transparent 7.7px
-      );
-      background-size: 16px 8px;
+      max-width: 150px;
+      opacity: .55;
       background-repeat: repeat-x;
-      opacity: .8;
+      background-size: 18px 8px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='8' viewBox='0 0 18 8'%3E%3Cpath d='M0 4 Q4.5 -1 9 4 T18 4' fill='none' stroke='%23777' stroke-width='1'/%3E%3C/svg%3E");
     }
-
-    .model-change-text {
-      color: #858585;
-      font-size: 11px;
-      white-space: nowrap;
-      text-align: center;
-    }
-
-    /* COMPOSER */
 
     .composer-area {
-      width: min(760px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: 0 0 18px;
-      flex-shrink: 0;
+      position: fixed;
+      z-index: 90;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 12px 20px 18px;
+      background: linear-gradient(to bottom, transparent, #111 18%);
     }
 
     .composer {
+      width: min(760px, 100%);
+      margin: 0 auto;
       border: 1px solid #343434;
       border-radius: 13px;
       background: #191919;
@@ -428,6 +478,7 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
+      gap: 10px;
       margin-top: 8px;
     }
 
@@ -461,40 +512,41 @@
     }
 
     .disclaimer {
-      margin: 10px 0 0;
+      width: min(760px, 100%);
+      margin: 10px auto 0;
       color: #5f5f5f;
       font-size: 10px;
       text-align: center;
     }
 
-    /* MOBILE */
+    [hidden] {
+      display: none !important;
+    }
 
     @media (max-width: 600px) {
+      :root {
+        --topbar-height: 64px;
+        --composer-clearance: 135px;
+      }
+
       .topbar {
-        height: 64px;
-        min-height: 64px;
         padding: 0 15px;
       }
 
-      .conversation,
-      .composer-area {
+      .conversation {
         width: calc(100% - 28px);
       }
 
       .welcome {
-        padding-bottom: 20px;
+        min-height: 330px;
       }
 
       .messages {
         padding-top: 28px;
       }
 
-      .model-change {
-        gap: 8px;
-      }
-
-      .model-change-text {
-        font-size: 10px;
+      .composer-area {
+        padding: 10px 14px 14px;
       }
     }
   </style>
@@ -502,23 +554,14 @@
 
 <body>
   <main class="app">
-
     <header class="topbar">
       <div class="model-wrap">
-
         <button class="model-trigger" id="modelTrigger" type="button" aria-expanded="false">
-          <img
-            class="model-avatar"
-            id="activeModelImage"
-            src="/models/axiom.png"
-            alt=""
-          >
-
+          <img class="model-avatar" id="activeModelImage" src="/models/axiom.png" alt="">
           <span class="active-model-copy">
             <span class="active-model-name" id="activeModelName">Axiom 5</span>
             <span class="active-model-provider" id="activeModelProvider">Axiom Labs</span>
           </span>
-
           <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
             <path d="m4 6 4 4 4-4"/>
           </svg>
@@ -528,16 +571,9 @@
           <div class="menu-heading">SELECT MODEL</div>
           <div id="modelOptions"></div>
         </div>
-
       </div>
 
-      <button
-        class="new-chat"
-        id="newChat"
-        type="button"
-        aria-label="New chat"
-        title="New chat"
-      >
+      <button class="new-chat" id="newChat" type="button" aria-label="New chat" title="New chat">
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="M10 3v14M3 10h14"/>
         </svg>
@@ -545,19 +581,19 @@
     </header>
 
     <section class="conversation" id="conversation" aria-live="polite">
-
       <div class="welcome" id="welcome">
+        <div class="welcome-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
         <h1>What can I help with?</h1>
         <p>Ask anything. Start wherever you like.</p>
       </div>
 
       <div class="messages" id="messages"></div>
-
     </section>
 
     <form class="composer-area" id="chatForm">
       <div class="composer">
-
         <textarea
           id="messageInput"
           rows="1"
@@ -579,14 +615,10 @@
             </svg>
           </button>
         </div>
-
       </div>
 
-      <p class="disclaimer">
-        AI can make mistakes. Check important information.
-      </p>
+      <p class="disclaimer">AI can make mistakes. Check important information.</p>
     </form>
-
   </main>
 
   <script type="module" src="/app.js"></script>
