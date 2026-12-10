@@ -301,11 +301,11 @@
     }
 
     /* Assistant identity */
-    .assistant-heading {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
+  .assistant-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
     .assistant-avatar {
       width: auto;
@@ -318,12 +318,13 @@
       border-radius: 0;
     }
 
-    .assistant-identity {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 3px;
-    }
+.assistant-identity {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 25px;
+}
 
     .assistant-name {
       color: #aaa;
