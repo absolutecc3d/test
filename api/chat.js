@@ -1,4 +1,3 @@
-
 import { MODELS, DEFAULT_MODEL_ID } from "../shared/models.js";
 
 const SYSTEM_PROMPT = (model) => `You are ${model.provider} ${model.name}, an AI assistant.
@@ -154,7 +153,8 @@ export default async function handler(req, res) {
             ...messages
           ],
           temperature: 0.7,
-          stream: false
+          stream: false,
+          reasoning_effort: "minimal"
         })
       }
     );
@@ -189,4 +189,4 @@ export default async function handler(req, res) {
       error: error.message || "Invalid request."
     });
   }
-}
+}   
