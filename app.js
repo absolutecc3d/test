@@ -1,3 +1,4 @@
+
 import { MODELS, DEFAULT_MODEL_ID } from "/shared/models.js";
 
 const $ = (id) => document.getElementById(id);
@@ -26,9 +27,55 @@ if (!selectedDefault) {
   );
 }
 
+if (!window.marked || !window.DOMPurify) {
+  throw new Error("Markdown libraries failed to load.");
+}
+
 let selectedModel = selectedDefault;
 let history = [];
 let busy = false;
+
+// Markdown configuration
+marked.setOptions({
+  gfm: true,
+  breaks: false,
+  async: false
+});
+
+// Support ==highlighted text==
+marked.use({
+  extensions: [
+    {
+      name: "highlight",
+      level: "inline",
+
+      start(source) {
+        return source.indexOf("==");
+      },
+
+      tokenizer(source) {
+        const match = /^==([^=\n]+)==/.exec(source);
+
+        if (!match) return;
+
+        return {
+          type: "html",
+          raw: match[0],
+          text: `<mark>${escapeHTML(match[1])}</mark>`
+        };
+      }
+    }
+  ]
+});
+
+function escapeHTML(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
 
 function scrollToBottom() {
   requestAnimationFrame(() => {
@@ -155,29 +202,161 @@ function createThinkingIndicator() {
   return dots;
 }
 
-// Response animation
-function revealWords(element, text) {
-  element.replaceChildren();
+// Animate text without breaking Markdown formatting
+function animateMarkdownText(root) {
+  const walker = document.createTreeWalker(
+    root,
+    NodeFilter.SHOW_TEXT,
+    {
+      acceptNode(node) {
+        const parent = node.parentElement;
 
-  const words = text.split(/(\s+)/);
+        if (!parent || !node.textContent.trim()) {
+          return NodeFilter.FILTER_REJECT;
+        }
+
+        if (
+          parent.closest(
+            "pre, code, .katex, .code-copy, script, style"
+          )
+        ) {
+          return NodeFilter.FILTER_REJECT;
+        }
+
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    }
+  );
+
+  const textNodes = [];
+  let current;
+
+  while ((current = walker.nextNode())) {
+    textNodes.push(current);
+  }
+
   let wordIndex = 0;
 
-  for (const part of words) {
-    if (!part) continue;
+  for (const node of textNodes) {
+    const parts = node.textContent.split(/(\s+)/);
+    const fragment = document.createDocumentFragment();
 
-    if (/^\s+$/.test(part)) {
-      element.append(document.createTextNode(part));
-      continue;
+    for (const part of parts) {
+      if (!part) continue;
+
+      if (/^\s+$/.test(part)) {
+        fragment.append(document.createTextNode(part));
+        continue;
+      }
+
+      const span = document.createElement("span");
+      span.className = "word-reveal";
+      span.textContent = part;
+      span.style.animationDelay = `${Math.min(wordIndex * 25, 1500)}ms`;
+
+      fragment.append(span);
+      wordIndex++;
     }
 
-    const span = document.createElement("span");
-    span.className = "word-reveal";
-    span.textContent = part;
-    span.style.animationDelay = `${wordIndex * 35}ms`;
-
-    element.append(span);
-    wordIndex++;
+    node.replaceWith(fragment);
   }
+}
+
+// Add code copy buttons and syntax highlighting
+function enhanceCodeBlocks(root) {
+  root.querySelectorAll("pre").forEach((pre) => {
+    const code = pre.querySelector("code");
+
+    if (!code) return;
+
+    if (window.hljs) {
+      window.hljs.highlightElement(code);
+    }
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.className = "code-copy";
+    copyButton.textContent = "Copy";
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        copyButton.textContent = "Copied";
+
+        setTimeout(() => {
+          copyButton.textContent = "Copy";
+        }, 1500);
+      } catch {
+        copyButton.textContent = "Failed";
+
+        setTimeout(() => {
+          copyButton.textContent = "Copy";
+        }, 1500);
+      }
+    });
+
+    pre.append(copyButton);
+  });
+}
+
+// Render LaTeX
+function renderMath(root) {
+  if (!window.renderMathInElement) return;
+
+  window.renderMathInElement(root, {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "\\[", right: "\\]", display: true },
+      { left: "\\(", right: "\\)", display: false },
+      { left: "$", right: "$", display: false }
+    ],
+
+    throwOnError: false,
+    errorColor: "#ff7777",
+    strict: "ignore"
+  });
+}
+
+// Render assistant Markdown
+function renderMarkdown(element, markdown) {
+  const parsed = marked.parse(markdown);
+
+  const safeHTML = DOMPurify.sanitize(parsed, {
+    USE_PROFILES: {
+      html: true
+    },
+
+    ADD_ATTR: [
+      "target",
+      "class",
+      "aria-label",
+      "checked",
+      "disabled"
+    ]
+  });
+
+  element.replaceChildren();
+
+  const content = document.createElement("div");
+  content.className = "markdown-body";
+  content.innerHTML = safeHTML;
+
+  // Open links in a new tab.
+  content.querySelectorAll("a").forEach((link) => {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  });
+
+  element.append(content);
+
+  // Render math before animating ordinary text.
+  renderMath(content);
+
+  // Highlight code and add copy buttons.
+  enhanceCodeBlocks(content);
+
+  // Keep the existing word reveal animation.
+  animateMarkdownText(content);
 
   scrollToBottom();
 }
@@ -224,7 +403,6 @@ function addMessage(role, content, model = selectedModel) {
   body.className = "message-content";
 
   if (role === "assistant") {
-    // The dots occupy the exact same element as the eventual response.
     body.append(createThinkingIndicator());
   } else {
     body.textContent = content;
@@ -285,6 +463,7 @@ form.addEventListener("submit", async (event) => {
   const requestModel = selectedModel;
 
   addMessage("user", content);
+
   history.push({
     role: "user",
     content
@@ -325,8 +504,7 @@ form.addEventListener("submit", async (event) => {
       throw new Error("Invalid API response.");
     }
 
-    // Replaces the thinking dots with the actual response.
-    revealWords(responseBody, data.reply);
+    renderMarkdown(responseBody, data.reply);
 
     history.push({
       role: "assistant",
