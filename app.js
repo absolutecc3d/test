@@ -16,14 +16,17 @@ const sendButton = $("sendButton");
 const messagesEl = $("messages");
 const welcome = $("welcome");
 
-let selectedModel = MODELS.find(
+const selectedDefault = MODELS.find(
   (model) => model.id === DEFAULT_MODEL_ID
 );
 
-if (!selectedModel) {
-  throw new Error("Default model was not found in shared/models.js");
+if (!selectedDefault) {
+  throw new Error(
+    `Default model "${DEFAULT_MODEL_ID}" was not found in shared/models.js`
+  );
 }
 
+let selectedModel = selectedDefault;
 let history = [];
 let busy = false;
 
@@ -39,6 +42,8 @@ function scrollToBottom() {
 // Model selector
 function updateModelDisplay(model) {
   activeImage.src = model.image;
+  activeImage.alt = "";
+
   activeName.textContent = model.name;
   activeProvider.textContent = model.provider;
 }
@@ -104,6 +109,7 @@ function renderOptions() {
     const img = document.createElement("img");
     img.src = model.image;
     img.alt = "";
+
     img.onerror = () => {
       img.style.visibility = "hidden";
     };
@@ -125,7 +131,10 @@ function renderOptions() {
     copy.append(name, provider);
     button.append(img, copy, check);
 
-    button.addEventListener("click", () => setModel(model));
+    button.addEventListener("click", () => {
+      setModel(model);
+    });
+
     options.append(button);
   }
 
@@ -133,15 +142,22 @@ function renderOptions() {
   updateSelectedOption();
 }
 
-// Thinking indicator appears in the response area.
-function showThinking(element) {
-  element.hidden = false;
+// Thinking indicator
+function createThinkingIndicator() {
+  const dots = document.createElement("span");
+  dots.className = "thinking-dots";
+  dots.setAttribute("aria-label", "Thinking");
+
+  for (let i = 0; i < 3; i++) {
+    dots.append(document.createElement("span"));
+  }
+
+  return dots;
 }
 
-// Reveal the response one word at a time.
+// Response animation
 function revealWords(element, text) {
-  element.hidden = false;
-  element.innerHTML = "";
+  element.replaceChildren();
 
   const words = text.split(/(\s+)/);
   let wordIndex = 0;
@@ -181,6 +197,7 @@ function addMessage(role, content, model = selectedModel) {
     img.className = "assistant-avatar";
     img.src = model.image;
     img.alt = "";
+
     img.onerror = () => {
       img.style.visibility = "hidden";
     };
@@ -199,6 +216,7 @@ function addMessage(role, content, model = selectedModel) {
     const label = document.createElement("div");
     label.className = "message-role";
     label.textContent = "You";
+
     wrapper.append(label);
   }
 
@@ -206,40 +224,8 @@ function addMessage(role, content, model = selectedModel) {
   body.className = "message-content";
 
   if (role === "assistant") {
-    const dots = document.createElement("span");
-    dots.className = "thinking-dots";
-    dots.setAttribute("aria-label", "Thinking");
-
-    for (let i = 0; i < 3; i++) {
-      dots.append(document.createElement("span"));
-    }
-
-    body.append(dots);
-  } else {
-    body.textContent = content;
-  }
-
-  wrapper.append(body);
-  messagesEl.append(wrapper);
-
-  scrollToBottom();
-
-  return body;
-}
-
-  const body = document.createElement("div");
-  body.className = "message-content";
-
-  if (role === "assistant") {
-    const dots = document.createElement("span");
-    dots.className = "thinking-dots";
-    dots.setAttribute("aria-label", "Thinking");
-
-    for (let i = 0; i < 3; i++) {
-      dots.append(document.createElement("span"));
-    }
-
-    body.append(dots);
+    // The dots occupy the exact same element as the eventual response.
+    body.append(createThinkingIndicator());
   } else {
     body.textContent = content;
   }
@@ -280,7 +266,7 @@ input.addEventListener("input", () => {
   sendButton.disabled = busy || !input.value.trim();
 });
 
-// Enter to send, Shift + Enter for a new line.
+// Enter to send, Shift + Enter for a new line
 input.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
@@ -299,16 +285,21 @@ form.addEventListener("submit", async (event) => {
   const requestModel = selectedModel;
 
   addMessage("user", content);
-  history.push({ role: "user", content });
+  history.push({
+    role: "user",
+    content
+  });
 
   input.value = "";
   input.style.height = "auto";
 
   setBusy(true);
 
-  const responseBody = addMessage("assistant", "", requestModel);
-
-  showThinking(responseBody);
+  const responseBody = addMessage(
+    "assistant",
+    "",
+    requestModel
+  );
 
   try {
     const response = await fetch("/api/chat", {
@@ -334,6 +325,7 @@ form.addEventListener("submit", async (event) => {
       throw new Error("Invalid API response.");
     }
 
+    // Replaces the thinking dots with the actual response.
     revealWords(responseBody, data.reply);
 
     history.push({
@@ -342,8 +334,7 @@ form.addEventListener("submit", async (event) => {
     });
 
   } catch (error) {
-    responseBody.innerHTML = "";
-    responseBody.hidden = false;
+    responseBody.replaceChildren();
     responseBody.textContent =
       error.message || "Something went wrong.";
 
