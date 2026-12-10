@@ -1,4 +1,3 @@
-
 import { MODELS, DEFAULT_MODEL_ID } from "/shared/models.js";
 
 const $ = (id) => document.getElementById(id);
@@ -17,8 +16,13 @@ const sendButton = $("sendButton");
 const messagesEl = $("messages");
 const welcome = $("welcome");
 
-let selectedModel =
-  MODELS.find((model) => model.id === DEFAULT_MODEL_ID) || MODELS[0];
+let selectedModel = MODELS.find(
+  (model) => model.id === DEFAULT_MODEL_ID
+);
+
+if (!selectedModel) {
+  throw new Error("Default model was not found in shared/models.js");
+}
 
 let history = [];
 let busy = false;
@@ -129,26 +133,13 @@ function renderOptions() {
   updateSelectedOption();
 }
 
-// Thinking indicator sits directly underneath the model name.
+// Thinking indicator appears in the response area.
 function showThinking(element) {
-  const wrapper = element.parentElement;
-  const dots = wrapper.querySelector(".thinking-dots");
-
-  if (dots) {
-    dots.hidden = false;
-  }
-
-  element.hidden = true;
+  element.hidden = false;
 }
 
 // Reveal the response one word at a time.
 function revealWords(element, text) {
-  const dots = element.parentElement.querySelector(".thinking-dots");
-
-  if (dots) {
-    dots.hidden = true;
-  }
-
   element.hidden = false;
   element.innerHTML = "";
 
@@ -201,16 +192,7 @@ function addMessage(role, content, model = selectedModel) {
     name.className = "assistant-name";
     name.textContent = model.name;
 
-    const dots = document.createElement("span");
-    dots.className = "thinking-dots";
-    dots.hidden = true;
-    dots.setAttribute("aria-label", "Thinking");
-
-    for (let i = 0; i < 3; i++) {
-      dots.append(document.createElement("span"));
-    }
-
-    identity.append(name, dots);
+    identity.append(name);
     heading.append(img, identity);
     wrapper.append(heading);
   } else {
@@ -222,7 +204,20 @@ function addMessage(role, content, model = selectedModel) {
 
   const body = document.createElement("div");
   body.className = "message-content";
-  body.textContent = content;
+
+  if (role === "assistant") {
+    const dots = document.createElement("span");
+    dots.className = "thinking-dots";
+    dots.setAttribute("aria-label", "Thinking");
+
+    for (let i = 0; i < 3; i++) {
+      dots.append(document.createElement("span"));
+    }
+
+    body.append(dots);
+  } else {
+    body.textContent = content;
+  }
 
   wrapper.append(body);
   messagesEl.append(wrapper);
@@ -322,12 +317,7 @@ form.addEventListener("submit", async (event) => {
     });
 
   } catch (error) {
-    const dots = responseBody.parentElement.querySelector(".thinking-dots");
-
-    if (dots) {
-      dots.hidden = true;
-    }
-
+    responseBody.innerHTML = "";
     responseBody.hidden = false;
     responseBody.textContent =
       error.message || "Something went wrong.";
