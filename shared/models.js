@@ -41,6 +41,12 @@ export const MODELS = [
     name: "4.7",
     provider: "Grok",
     image: "/models/grok.png"
+  },
+  {
+    id: "kimik3",
+    name: "K3.1 Pro",
+    provider: "Kimi",
+    image: "/models/kimi.png"
   }
 ];
 
