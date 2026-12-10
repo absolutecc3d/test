@@ -15,6 +15,7 @@ const input = $("messageInput");
 const form = $("chatForm");
 const sendButton = $("sendButton");
 const messagesEl = $("messages");
+const conversation = $("conversation");
 const welcome = $("welcome");
 
 let selectedModel =
@@ -23,72 +24,17 @@ let selectedModel =
 let history = [];
 let busy = false;
 
-// Animation styles
-const animationStyles = document.createElement("style");
-
-animationStyles.textContent = `
-  .thinking-dots {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 22px;
-  }
-
-  .thinking-dots span {
-    display: block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-    animation: thinkingPulse 1s infinite ease-in-out;
-  }
-
-  .thinking-dots span:nth-child(2) {
-    animation-delay: 0.15s;
-  }
-
-  .thinking-dots span:nth-child(3) {
-    animation-delay: 0.3s;
-  }
-
-  @keyframes thinkingPulse {
-    0%, 60%, 100% {
-      opacity: 0.2;
-      transform: translateY(0);
-    }
-    30% {
-      opacity: 1;
-      transform: translateY(-3px);
-    }
-  }
-
-  .word-reveal {
-    display: inline-block;
-    opacity: 0;
-    animation: wordReveal 0.22s ease-out forwards;
-  }
-
-  @keyframes wordReveal {
-    from {
-      opacity: 0;
-      transform: translateY(3px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-`;
-
-document.head.appendChild(animationStyles);
-
+// Scroll the actual page, not an inner chat container.
 function scrollToBottom() {
-  messagesEl.scrollTo({
-    top: messagesEl.scrollHeight,
-    behavior: "smooth"
+  requestAnimationFrame(() => {
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "smooth"
+    });
   });
 }
 
+// Model selector
 function updateModelDisplay(model) {
   activeImage.src = model.image;
   activeName.textContent = model.name;
@@ -98,6 +44,7 @@ function updateModelDisplay(model) {
 function updateSelectedOption() {
   [...options.querySelectorAll(".model-option")].forEach((el) => {
     const active = el.dataset.id === selectedModel.id;
+
     el.classList.toggle("selected", active);
     el.querySelector(".option-check").textContent = active ? "✓" : "";
   });
@@ -119,6 +66,7 @@ function addModelChange(model) {
 
   divider.append(leftWave, text, rightWave);
   messagesEl.append(divider);
+
   scrollToBottom();
 }
 
@@ -132,6 +80,7 @@ function setModel(model, recordChange = true) {
   }
 
   selectedModel = model;
+
   updateModelDisplay(model);
   updateSelectedOption();
 
@@ -175,7 +124,11 @@ function renderOptions() {
 
     copy.append(name, provider);
     button.append(img, copy, check);
-    button.addEventListener("click", () => setModel(model));
+
+    button.addEventListener("click", () => {
+      setModel(model);
+    });
+
     options.append(button);
   }
 
@@ -183,10 +136,10 @@ function renderOptions() {
   updateSelectedOption();
 }
 
-// Show the three animated thinking dots
+// Thinking animation
 function showThinking(element) {
   element.innerHTML = `
-    <span class="thinking-dots">
+    <span class="thinking-dots" aria-label="Thinking">
       <span></span>
       <span></span>
       <span></span>
@@ -194,7 +147,7 @@ function showThinking(element) {
   `;
 }
 
-// Reveal the response one word at a time
+// Reveal the response one word at a time.
 function revealWords(element, text) {
   element.innerHTML = "";
 
@@ -213,7 +166,7 @@ function revealWords(element, text) {
     span.className = "word-reveal";
     span.textContent = part;
 
-    // Quick sequential reveal
+    // 35ms between each word.
     span.style.animationDelay = `${wordIndex * 35}ms`;
 
     element.append(span);
@@ -223,6 +176,7 @@ function revealWords(element, text) {
   scrollToBottom();
 }
 
+// Message rendering
 function addMessage(role, content, model = selectedModel) {
   welcome.hidden = true;
 
@@ -237,6 +191,7 @@ function addMessage(role, content, model = selectedModel) {
     img.className = "assistant-avatar";
     img.src = model.image;
     img.alt = "";
+
     img.onerror = () => {
       img.style.visibility = "hidden";
     };
@@ -251,6 +206,7 @@ function addMessage(role, content, model = selectedModel) {
     const label = document.createElement("div");
     label.className = "message-role";
     label.textContent = "You";
+
     wrapper.append(label);
   }
 
@@ -260,17 +216,21 @@ function addMessage(role, content, model = selectedModel) {
 
   wrapper.append(body);
   messagesEl.append(wrapper);
+
   scrollToBottom();
 
   return body;
 }
 
+// Input state
 function setBusy(value) {
   busy = value;
+
   sendButton.disabled = value || !input.value.trim();
   input.disabled = value;
 }
 
+// Model selector interactions
 trigger.addEventListener("click", () => {
   menu.hidden = !menu.hidden;
   trigger.setAttribute("aria-expanded", String(!menu.hidden));
@@ -283,12 +243,15 @@ document.addEventListener("click", (event) => {
   }
 });
 
+// Textarea resizing
 input.addEventListener("input", () => {
   input.style.height = "auto";
   input.style.height = `${Math.min(input.scrollHeight, 180)}px`;
+
   sendButton.disabled = busy || !input.value.trim();
 });
 
+// Enter to send, Shift + Enter for a new line.
 input.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
@@ -296,13 +259,15 @@ input.addEventListener("keydown", (event) => {
   }
 });
 
+// Send message
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const content = input.value.trim();
+
   if (!content || busy) return;
 
-  // Keep the model used for this request, even if the selector changes.
+  // Preserve the model used for this request.
   const requestModel = selectedModel;
 
   addMessage("user", content);
@@ -310,15 +275,19 @@ form.addEventListener("submit", async (event) => {
 
   input.value = "";
   input.style.height = "auto";
+
   setBusy(true);
 
   const responseBody = addMessage("assistant", "", requestModel);
+
   showThinking(responseBody);
 
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
         modelId: requestModel.id,
         messages: history
@@ -328,7 +297,9 @@ form.addEventListener("submit", async (event) => {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.error || `Request failed (${response.status})`);
+      throw new Error(
+        data.error || `Request failed (${response.status})`
+      );
     }
 
     if (typeof data.reply !== "string") {
@@ -336,11 +307,18 @@ form.addEventListener("submit", async (event) => {
     }
 
     revealWords(responseBody, data.reply);
-    history.push({ role: "assistant", content: data.reply });
+
+    history.push({
+      role: "assistant",
+      content: data.reply
+    });
 
   } catch (error) {
-    responseBody.textContent = error.message || "Something went wrong.";
+    responseBody.textContent =
+      error.message || "Something went wrong.";
+
     responseBody.parentElement.classList.add("error");
+
     history.pop();
 
   } finally {
@@ -349,14 +327,25 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+// New chat
 $("newChat").addEventListener("click", () => {
   history = [];
+
   messagesEl.innerHTML = "";
   welcome.hidden = false;
+
   input.value = "";
   input.style.height = "auto";
-  input.focus();
+
   setBusy(false);
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+  input.focus();
 });
 
+// Initial setup
 renderOptions();
